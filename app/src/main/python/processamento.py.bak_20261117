@@ -1,0 +1,78 @@
+import json
+import os
+import tempfile
+import threading
+
+_lock = threading.Lock()
+
+
+def receber_notificacao(
+        pacote,
+        titulo,
+        texto,
+        data_recebimento,
+        identificador,
+        caminho_arquivo
+):
+    """
+    Armazena uma notificação ou atualiza seu registro
+    caso o identificador já exista.
+    """
+
+    registro = {
+        "pacote": str(pacote),
+        "titulo": str(titulo or ""),
+        "texto": str(texto or ""),
+        "data_recebimento": int(data_recebimento),
+        "identificador": str(identificador)
+    }
+
+    with _lock:
+        registros = {}
+
+        # Carrega os registros já existentes.
+        if os.path.exists(caminho_arquivo):
+            with open(caminho_arquivo, "r", encoding="utf-8") as arquivo:
+                for linha in arquivo:
+                    if not linha.strip():
+                        continue
+
+                    try:
+                        item = json.loads(linha)
+                        chave = item.get("identificador")
+
+                        if chave:
+                            registros[chave] = item
+
+                    except json.JSONDecodeError:
+                        continue
+
+        # Adiciona ou substitui pelo identificador.
+        registros[registro["identificador"]] = registro
+
+        # Grava primeiro em arquivo temporário.
+        pasta = os.path.dirname(caminho_arquivo)
+
+        fd, temporario = tempfile.mkstemp(
+            dir=pasta,
+            prefix="notificacoes_",
+            suffix=".tmp"
+        )
+
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as arquivo:
+                for item in registros.values():
+                    json.dump(item, arquivo, ensure_ascii=False)
+                    arquivo.write("\n")
+
+                arquivo.flush()
+                os.fsync(arquivo.fileno())
+
+            # Substitui o arquivo anterior.
+            os.replace(temporario, caminho_arquivo)
+
+        finally:
+            if os.path.exists(temporario):
+                os.remove(temporario)
+
+    return "Notificação armazenada ou atualizada com sucesso!"
