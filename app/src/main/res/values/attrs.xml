@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="paletteBackground" format="color" />
+    <attr name="paletteSurface" format="color" />
+    <attr name="paletteOutline" format="color" />
+    <attr name="paletteAccent" format="color" />
+</resources>

@@ -121,3 +121,38 @@ def interpretar_notificacao(titulo, texto):
         resultado["estabelecimento"] = estabelecimento.group(1).strip()
 
     return resultado
+
+
+def eh_compra_aprovada(titulo, texto):
+    resultado = interpretar_notificacao(titulo, texto)
+    return (resultado.get("status") == "aprovada"
+            and resultado.get("tipo") in {"compra", "compra_credito", "compra_debito"})
+
+
+def eh_movimentacao_confirmada(titulo, texto):
+    """Indica movimentações confirmadas sem depender de um valor monetário."""
+    resultado = interpretar_notificacao(titulo, texto)
+    situacoes_confirmadas = {
+        "compra": {"aprovada"},
+        "compra_credito": {"aprovada"},
+        "compra_debito": {"aprovada"},
+        "pagamento_fatura": {"recebido", "pago"}
+    }
+    if resultado.get("status") in situacoes_confirmadas.get(
+            resultado.get("tipo"), set()):
+        return True
+
+    conteudo = f"{titulo or ''} {texto or ''}".lower()
+    if re.search(r"\b(?:cancelad[oa]s?|pendente|em an[aá]lise|n[aã]o realizado)\b", conteudo):
+        return False
+    tipo_movimento = re.search(
+        r"\b(?:pix|transfer[eê]ncia|ted|doc|saque|dep[oó]sito)\b", conteudo
+    )
+    movimento_confirmado = re.search(
+        r"\b(?:enviad[oa]|recebid[oa]|realizad[oa]|conclu[ií]d[oa]|"
+        r"efetuad[oa]|confirmad[oa]|aprovad[oa]|feito|feita|"
+        r"creditad[oa]|debitad[oa]|fez|enviou|recebeu|transferiu|"
+        r"sacou|depositou)\b",
+        conteudo
+    )
+    return bool(tipo_movimento and movimento_confirmado)

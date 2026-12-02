@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background"
+    android:background="?attr/paletteBackground"
     android:fillViewport="true"
     tools:context=".MainActivity">
 
@@ -12,101 +12,96 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="18dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="24dp">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textColor="@color/brand_blue"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/dashboard_title"
-            android:textColor="@color/text_primary"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/captureStatus"
                     android:layout_width="match_parent"
+                    android:id="@+id/greetingLabel"
                     android:layout_height="wrap_content"
-                    android:text="@string/capture_status_checking"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
+                    android:text="@string/greeting_preview"
+                    android:textColor="?attr/paletteAccent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/buttonCaptureAccess"
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/capture_access_button" />
-
-                <Button
-                    android:id="@+id/buttonNotificationsPermission"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/enable_alerts_button"
-                    android:visibility="gone" />
+                    android:layout_marginTop="2dp"
+                    android:text="@string/dashboard_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+
+            <Button
+                android:id="@+id/buttonOptions"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/options_title"
+                android:padding="0dp"
+                android:text="⚙"
+                android:textColor="?attr/paletteAccent"
+                android:textSize="24sp" />
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp">
+            app:cardBackgroundColor="?attr/paletteSurface"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="2dp"
+            app:strokeColor="?attr/paletteOutline"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="20dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/today_spending_title"
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="2dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <Button
                         android:id="@+id/buttonPreviousDay"
                         style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:contentDescription="@string/previous_day"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
                         android:text="‹"
-                        android:textSize="24sp" />
+                        android:textColor="?attr/paletteAccent"
+                        android:textSize="28sp" />
 
                     <TextView
                         android:id="@+id/dateLabel"
@@ -115,27 +110,31 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:textColor="@color/text_primary"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
-                        tools:text="17/11/2026" />
+                        tools:text="26/11/2026" />
 
                     <Button
                         android:id="@+id/buttonNextDay"
                         style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:contentDescription="@string/next_day"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
                         android:text="›"
-                        android:textSize="24sp" />
+                        android:textColor="?attr/paletteAccent"
+                        android:textSize="28sp" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/totalLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
                     android:textColor="@color/text_primary"
-                    android:textSize="34sp"
+                    android:textSize="36sp"
                     android:textStyle="bold"
                     tools:text="R$ 75,00" />
 
@@ -143,25 +142,27 @@
                     android:id="@+id/countLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center"
                     android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     tools:text="3 despesas aprovadas" />
 
                 <ProgressBar
                     android:id="@+id/progressBudget"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
-                    android:layout_height="12dp"
-                    android:layout_marginTop="18dp"
+                    android:layout_height="10dp"
+                    android:layout_marginTop="20dp"
                     android:max="100"
                     android:progress="0"
                     android:progressBackgroundTint="@color/progress_track"
-                    android:progressTint="@color/brand_blue" />
+                    android:progressTint="?attr/paletteAccent" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <TextView
@@ -170,7 +171,7 @@
                         android:layout_weight="1"
                         android:text="@string/daily_limit_label"
                         android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/limitLabel"
@@ -186,9 +187,10 @@
                     android:id="@+id/remainingLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="5dp"
+                    android:gravity="end"
                     android:textColor="@color/budget_ok"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     tools:text="Saldo disponível: R$ 25,00" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -196,140 +198,48 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp">
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="?attr/paletteSurface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="1dp"
+            app:strokeColor="?attr/paletteOutline"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="18dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/configure_limit_title"
+                    android:text="@string/chart_title"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/limitInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/limit_input_hint"
-                    android:inputType="numberDecimal"
-                    android:maxLength="12"
-                    android:singleLine="true" />
-
-                <Button
-                    android:id="@+id/buttonSaveLimit"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/save_limit_button" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="20dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/history_title"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="3dp"
+                    android:text="@string/chart_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <star.code42.ExpensePieChartView
+                    android:id="@+id/expenseChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="216dp"
+                    android:layout_marginTop="4dp"
+                    android:contentDescription="@string/chart_description" />
 
                 <LinearLayout
+                    android:id="@+id/chartLegend"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="vertical" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/chart_title"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="13sp" />
-
-                    <star.code42.ExpensePieChartView
-                        android:id="@+id/expenseChart"
-                        android:layout_width="match_parent"
-                        android:layout_height="220dp"
-                        android:contentDescription="@string/chart_description" />
-
-                    <LinearLayout
-                        android:id="@+id/chartLegend"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-
-                    <Button
-                        android:id="@+id/buttonAllExpenses"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/all_expenses_button" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@color/progress_track" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/simulation_title"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/simulationLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/simulation_empty"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
-
-                <Button
-                    android:id="@+id/buttonSimulateExpense"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/simulate_expense_button" />
-
-                <Button
-                    android:id="@+id/buttonTestAlert"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/test_alert_button" />
-
-                <Button
-                    android:id="@+id/buttonResetSimulation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/reset_simulation_button" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

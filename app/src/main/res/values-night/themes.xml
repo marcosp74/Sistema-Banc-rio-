@@ -1,7 +1,18 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.Starcode42" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="paletteBackground">#FF15121B</item>
+        <item name="paletteSurface">#FF231F2B</item>
+        <item name="paletteOutline">#FF41384D</item>
+        <item name="paletteAccent">#FFC8AEFF</item>
+        <item name="colorPrimary">#FFC8AEFF</item>
+        <item name="colorOnPrimary">#FF281841</item>
+        <item name="colorSecondary">#FFFFB66F</item>
+        <item name="colorOnSecondary">#FF3C2100</item>
+        <item name="colorTertiary">#FF7AD8A2</item>
+        <item name="colorOnTertiary">#FF082B19</item>
+        <item name="colorSurface">#FF231F2B</item>
+        <item name="colorOnSurface">#FFF3EFF8</item>
+        <item name="colorOutline">#FF41384D</item>
     </style>
+    <style name="Theme.Starcode42" parent="Base.Theme.Starcode42" />
 </resources>

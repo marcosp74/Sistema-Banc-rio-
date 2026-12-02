@@ -1,9 +1,18 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<resources>
     <style name="Base.Theme.Starcode42" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="paletteBackground">#FFF8F5FC</item>
+        <item name="paletteSurface">#FFFFFFFF</item>
+        <item name="paletteOutline">#FFE7DDF4</item>
+        <item name="paletteAccent">#FF7552C7</item>
+        <item name="colorPrimary">#FF7552C7</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">#FFEC8A35</item>
+        <item name="colorOnSecondary">#FF321900</item>
+        <item name="colorTertiary">#FF268558</item>
+        <item name="colorOnTertiary">#FFFFFFFF</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="colorOnSurface">#FF182230</item>
+        <item name="colorOutline">#FFE7DDF4</item>
     </style>
-
     <style name="Theme.Starcode42" parent="Base.Theme.Starcode42" />
 </resources>

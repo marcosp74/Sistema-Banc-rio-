@@ -22,14 +22,15 @@ class TestReceberNotificacao(unittest.TestCase):
     def tearDown(self):
         self.diretorio_temporario.cleanup()
 
-    def receber(self, titulo, texto, identificador="id-ficticio-1", data=1000):
+    def receber(self, titulo, texto, identificador="id-ficticio-1", data=1000, localizacao=None):
         return processamento.receber_notificacao(
             "com.nu.production",
             titulo,
             texto,
             data,
             identificador,
-            str(self.caminho_arquivo)
+            str(self.caminho_arquivo),
+            json.dumps(localizacao) if localizacao is not None else None
         )
 
     def ler_registros(self):
@@ -253,6 +254,16 @@ class TestReceberNotificacao(unittest.TestCase):
         self.assertEqual(registros[0]["texto"], "Texto atualizado")
         self.assertEqual(registros[0]["data_recebimento"], 2000)
         self.assertEqual(registros[0]["identificador"], "id-ficticio-1")
+
+    def test_localizacao_e_guardada_somente_para_compra_aprovada(self):
+        localizacao = {"latitude": -23.55, "longitude": -46.63, "precisao": 25}
+        self.receber("Compra aprovada", "Compra aprovada no valor de R$ 12,00",
+                     identificador="compra-aprovada", localizacao=localizacao)
+        self.receber("Compra recusada", "Compra não realizada no valor de R$ 12,00",
+                     identificador="compra-recusada", localizacao=localizacao)
+        registros = self.ler_registros()
+        self.assertEqual(registros[0]["localizacao"], localizacao)
+        self.assertNotIn("localizacao", registros[1])
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@ package star.code42
 
 import android.os.Bundle
 import android.view.Gravity
+import android.net.Uri
+import android.content.Intent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -16,6 +18,7 @@ import java.util.Locale
 
 class ExpenseHistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppTheme.applyTo(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_expense_history)
 
@@ -85,6 +88,15 @@ class ExpenseHistoryActivity : AppCompatActivity() {
                 setTextColor(getColor(R.color.text_primary))
             })
             list.addView(row)
+            if (expense.latitude != null && expense.longitude != null) {
+                list.addView(Button(this).apply {
+                    text = getString(R.string.open_map_button)
+                    setOnClickListener {
+                        val uri = Uri.parse("geo:${expense.latitude},${expense.longitude}?q=${expense.latitude},${expense.longitude}")
+                        runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                    }
+                })
+            }
         }
     }
 

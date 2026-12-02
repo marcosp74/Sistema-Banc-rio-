@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="app_background">#FF15121B</color>
+    <color name="card_background">#FF231F2B</color>
+    <color name="card_outline">#FF41384D</color>
+    <color name="brand_blue">#FF91BFFF</color>
+    <color name="brand_green">#FF7AD8A2</color>
+    <color name="brand_orange">#FFFFB66F</color>
+    <color name="brand_lilac">#FFC8AEFF</color>
+    <color name="text_primary">#FFF3EFF8</color>
+    <color name="text_secondary">#FFB7B0C2</color>
+    <color name="budget_ok">#FF7AD8A2</color>
+    <color name="budget_exceeded">#FFFFB66F</color>
+    <color name="progress_track">#FF41384D</color>
+    <color name="chart_empty">#FF41384D</color>
+    <color name="chart_green">#FF7AD8A2</color>
+    <color name="chart_orange">#FFFFB66F</color>
+    <color name="chart_lilac">#FFC8AEFF</color>
+    <color name="chart_blue">#FF91BFFF</color>
+</resources>

@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -15,8 +18,9 @@
         android:theme="@style/Theme.Starcode42">
         <activity
             android:name=".MainActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".LoginActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -25,6 +29,24 @@
         </activity>
         <activity
             android:name=".ExpenseHistoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".OptionsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DailyLimitActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SoundSettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MonthlyReportActivity"
+            android:exported="false" />
+        <activity android:name=".AccountSettingsActivity" android:exported="false" />
+        <activity android:name=".AlertScheduleActivity" android:exported="false" />
+        <activity android:name=".SafeLocationActivity" android:exported="false" />
+        <receiver
+            android:name=".BudgetAlertReceiver"
             android:exported="false" />
         <service
             android:name=".NotificationCaptureService"

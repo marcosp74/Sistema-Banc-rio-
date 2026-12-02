@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CAMINHO_HISTORICO = "notificacoes_nubank.jsonl"
+CAMINHO_CONTA = "meu_controle_account.xml"
+CAMINHO_PREFERENCIAS = "starcode42_preferences.xml"
 
 
 class TestRegrasDeBackup(unittest.TestCase):
@@ -16,7 +18,11 @@ class TestRegrasDeBackup(unittest.TestCase):
         exclusoes = raiz.findall("exclude")
         self.assertEqual(
             [(item.get("domain"), item.get("path")) for item in exclusoes],
-            [("file", CAMINHO_HISTORICO)]
+            [
+                ("file", CAMINHO_HISTORICO),
+                ("sharedpref", CAMINHO_CONTA),
+                ("sharedpref", CAMINHO_PREFERENCIAS)
+            ]
         )
 
     def test_manifest_mantem_backup_ativo_e_aponta_para_as_duas_regras(self):
@@ -46,6 +52,11 @@ class TestRegrasDeBackup(unittest.TestCase):
                     f"{secao}/exclude[@domain='file'][@path='{CAMINHO_HISTORICO}']"
                 )
                 self.assertIsNotNone(exclusao)
+                for caminho in (CAMINHO_CONTA, CAMINHO_PREFERENCIAS):
+                    exclusao = raiz.find(
+                        f"{secao}/exclude[@domain='sharedpref'][@path='{caminho}']"
+                    )
+                    self.assertIsNotNone(exclusao)
 
 
 if __name__ == "__main__":

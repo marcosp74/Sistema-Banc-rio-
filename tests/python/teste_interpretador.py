@@ -6,7 +6,7 @@ sys.path.insert(
     str(Path(__file__).resolve().parents[2] / "app" / "src" / "main" / "python_runtime")
 )
 
-from interpretador import interpretar_notificacao
+from interpretador import eh_movimentacao_confirmada, interpretar_notificacao
 
 
 def executar_testes():
@@ -229,6 +229,16 @@ def executar_testes():
         ), caso["nome"]
 
         print("APROVADO:", caso["nome"])
+
+    assert eh_movimentacao_confirmada("Compra aprovada", "Compra aprovada em LOJA EXEMPLO")
+    assert eh_movimentacao_confirmada(
+        "Pagamento recebido", "Recebemos o pagamento da fatura"
+    )
+    assert eh_movimentacao_confirmada("Pix enviado", "Pix enviado para DESTINO")
+    assert not eh_movimentacao_confirmada("Compra em análise", "Compra de R$ 10,00 em análise")
+    assert not eh_movimentacao_confirmada("Compra cancelada", "Compra de R$ 10,00 cancelada")
+    assert not eh_movimentacao_confirmada("Pix pendente", "Pix pendente de confirmação")
+    print("APROVADO: alertas consideram movimentações confirmadas sem valor")
 
     print("TODOS OS TESTES FORAM APROVADOS!")
 

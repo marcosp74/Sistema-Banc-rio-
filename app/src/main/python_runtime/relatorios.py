@@ -116,12 +116,26 @@ def gerar_relatorio_diario_json(
                     _erro_historico()
 
                 total += valor_decimal
-                despesas.append({
+                item_saida = {
                     "data_recebimento": instante,
                     "tipo": tipo,
                     "valor": format(valor_decimal, ".2f"),
                     "estabelecimento": estabelecimento
-                })
+                }
+                localizacao = registro.get("localizacao")
+                if localizacao is not None:
+                    if not isinstance(localizacao, dict):
+                        _erro_historico()
+                    try:
+                        latitude = float(localizacao["latitude"])
+                        longitude = float(localizacao["longitude"])
+                    except (KeyError, TypeError, ValueError):
+                        _erro_historico()
+                    if (not -90 <= latitude <= 90 or not -180 <= longitude <= 180
+                            or latitude != latitude or longitude != longitude):
+                        _erro_historico()
+                    item_saida["localizacao"] = {"latitude": latitude, "longitude": longitude}
+                despesas.append(item_saida)
 
     resultado = {
         "total": format(total, ".2f"),

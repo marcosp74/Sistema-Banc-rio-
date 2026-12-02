@@ -106,6 +106,15 @@ class TestRelatorios(unittest.TestCase):
         with self.assertRaises(OSError):
             self.relatorio(limite="NaN")
 
+    def test_relatorio_inclui_localizacao_opcional_sem_alterar_registros_antigos(self):
+        antigo = self.registro("antigo", 1100, "compra", "aprovada", "10.00")
+        novo = self.registro("novo", 1200, "compra", "aprovada", "20.00")
+        novo["localizacao"] = {"latitude": -23.55, "longitude": -46.63}
+        self.gravar([antigo, novo])
+        resultado = self.relatorio()
+        self.assertNotIn("localizacao", resultado["despesas"][0])
+        self.assertEqual(resultado["despesas"][1]["localizacao"], novo["localizacao"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

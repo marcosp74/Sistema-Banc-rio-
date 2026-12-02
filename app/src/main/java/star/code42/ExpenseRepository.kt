@@ -11,7 +11,9 @@ data class ExpenseItem(
     val receivedAtMillis: Long,
     val type: String,
     val amount: String,
-    val establishment: String?
+    val establishment: String?,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 data class DailyReport(
@@ -27,6 +29,19 @@ object ExpenseRepository {
     const val ACTION_NOTIFICATION_STORED = "star.code42.ACTION_NOTIFICATION_STORED"
     const val LIMIT_CENTS_KEY = "daily_limit_cents"
     const val LAST_ALERT_DATE_KEY = "last_budget_alert_date"
+    const val ALERT_SOUND_URI_KEY = "budget_alert_sound_uri"
+    const val NIGHT_MODE_KEY = "night_mode_enabled"
+    const val ALERT_SCHEDULE_ENABLED_KEY = "limit_alert_schedule_enabled"
+    const val ALERT_DAYS_MASK_KEY = "limit_alert_days_mask"
+    const val ALERT_START_MINUTE_KEY = "limit_alert_start_minute"
+    const val ALERT_END_MINUTE_KEY = "limit_alert_end_minute"
+    const val SAFE_LOCATION_LATITUDE_KEY = "safe_location_latitude"
+    const val SAFE_LOCATION_LONGITUDE_KEY = "safe_location_longitude"
+    const val LOCATION_CAPTURE_ENABLED_KEY = "purchase_location_enabled"
+    const val PENDING_ALERT_LIMIT_KEY = "pending_budget_alert_limit"
+    const val PENDING_ALERT_TOTAL_KEY = "pending_budget_alert_total"
+    const val PENDING_ALERT_DAY_KEY = "pending_budget_alert_day"
+    const val LAST_SAFE_LOCATION_ALERT_KEY = "last_safe_location_alert_id"
 
     fun historyFile(context: Context): File = File(context.filesDir, HISTORY_FILE)
 
@@ -46,7 +61,8 @@ object ExpenseRepository {
         title: String,
         text: String,
         receivedAtMillis: Long,
-        notificationId: String
+        notificationId: String,
+        purchaseLocation: JSONObject? = null
     ): String {
         ensurePython(context)
         val result = Python.getInstance()
@@ -58,9 +74,26 @@ object ExpenseRepository {
                 text,
                 receivedAtMillis,
                 notificationId,
-                historyFile(context).absolutePath
+                historyFile(context).absolutePath,
+                purchaseLocation?.toString()
             )
         return result.toString()
+    }
+
+    fun isApprovedPurchase(context: Context, title: String, text: String): Boolean {
+        ensurePython(context)
+        return try {
+            Python.getInstance().getModule("interpretador")
+                .callAttr("eh_compra_aprovada", title, text).toBoolean()
+        } catch (_: Exception) { false }
+    }
+
+    fun isConfirmedBankMovement(context: Context, title: String, text: String): Boolean {
+        ensurePython(context)
+        return try {
+            Python.getInstance().getModule("interpretador")
+                .callAttr("eh_movimentacao_confirmada", title, text).toBoolean()
+        } catch (_: Exception) { false }
     }
 
     fun dailyReport(
@@ -97,7 +130,9 @@ object ExpenseRepository {
                     null
                 } else {
                     item.getString("estabelecimento")
-                }
+                },
+                latitude = item.optJSONObject("localizacao")?.optDouble("latitude")?.takeIf { it.isFinite() },
+                longitude = item.optJSONObject("localizacao")?.optDouble("longitude")?.takeIf { it.isFinite() }
             )
         }
         return DailyReport(
