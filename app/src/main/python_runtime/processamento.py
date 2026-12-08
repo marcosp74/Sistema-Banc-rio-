@@ -164,3 +164,46 @@ def receber_notificacao(
                 os.remove(temporario)
 
     return "Notificação armazenada ou atualizada com sucesso!"
+
+
+def preparar_registro_notificacao(
+        pacote, titulo, texto, data_recebimento, identificador,
+        localizacao_json=None
+):
+    """Classifica e devolve um registro JSON sem gravar em arquivo."""
+    registro = {
+        "pacote": str(pacote),
+        "titulo": str(titulo or ""),
+        "texto": str(texto or ""),
+        "data_recebimento": int(data_recebimento),
+        "identificador": str(identificador)
+    }
+    try:
+        from interpretador import interpretar_notificacao
+        classificacao = _validar_classificacao(
+            interpretar_notificacao(registro["titulo"], registro["texto"])
+        )
+    except Exception:
+        _logger.warning("Falha no interpretador; aplicada classificação de fallback.")
+        classificacao = _CLASSIFICACAO_FALLBACK.copy()
+    registro.update(classificacao)
+
+    if (classificacao["tipo"] in {"compra", "compra_credito", "compra_debito"}
+            and classificacao["status"] == "aprovada" and localizacao_json):
+        try:
+            localizacao = json.loads(localizacao_json)
+            latitude = float(localizacao["latitude"])
+            longitude = float(localizacao["longitude"])
+            precisao = float(localizacao["precisao"])
+            if (set(localizacao) == {"latitude", "longitude", "precisao"}
+                    and all(map(lambda n: n == n and abs(n) != float("inf"),
+                                (latitude, longitude, precisao)))
+                    and -90 <= latitude <= 90 and -180 <= longitude <= 180
+                    and 0 <= precisao <= 10000):
+                registro["localizacao"] = {
+                    "latitude": latitude, "longitude": longitude,
+                    "precisao": precisao
+                }
+        except (TypeError, ValueError, KeyError, json.JSONDecodeError):
+            pass
+    return json.dumps(registro, ensure_ascii=False, allow_nan=False)

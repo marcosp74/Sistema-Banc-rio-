@@ -2,11 +2,13 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="notificacoes_nubank.jsonl" />
+        <exclude domain="database" path="starcode42.db" />
         <exclude domain="sharedpref" path="meu_controle_account.xml" />
         <exclude domain="sharedpref" path="starcode42_preferences.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="notificacoes_nubank.jsonl" />
+        <exclude domain="database" path="starcode42.db" />
         <exclude domain="sharedpref" path="meu_controle_account.xml" />
         <exclude domain="sharedpref" path="starcode42_preferences.xml" />
     </device-transfer>

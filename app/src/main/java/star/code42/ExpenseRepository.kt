@@ -4,7 +4,6 @@ import android.content.Context
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import org.json.JSONObject
-import java.io.File
 import java.math.BigDecimal
 
 data class ExpenseItem(
@@ -24,7 +23,6 @@ data class DailyReport(
 )
 
 object ExpenseRepository {
-    private const val HISTORY_FILE = "notificacoes_nubank.jsonl"
     private const val PREFERENCES = "starcode42_preferences"
     const val ACTION_NOTIFICATION_STORED = "star.code42.ACTION_NOTIFICATION_STORED"
     const val LIMIT_CENTS_KEY = "daily_limit_cents"
@@ -42,8 +40,7 @@ object ExpenseRepository {
     const val PENDING_ALERT_TOTAL_KEY = "pending_budget_alert_total"
     const val PENDING_ALERT_DAY_KEY = "pending_budget_alert_day"
     const val LAST_SAFE_LOCATION_ALERT_KEY = "last_safe_location_alert_id"
-
-    fun historyFile(context: Context): File = File(context.filesDir, HISTORY_FILE)
+    const val CLOUD_SYNC_ENABLED_KEY = "cloud_sync_enabled"
 
     fun preferences(context: Context) =
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
@@ -65,19 +62,22 @@ object ExpenseRepository {
         purchaseLocation: JSONObject? = null
     ): String {
         ensurePython(context)
-        val result = Python.getInstance()
+        val recordJson = Python.getInstance()
             .getModule("processamento")
             .callAttr(
-                "receber_notificacao",
+                "preparar_registro_notificacao",
                 packageName,
                 title,
                 text,
                 receivedAtMillis,
                 notificationId,
-                historyFile(context).absolutePath,
                 purchaseLocation?.toString()
-            )
-        return result.toString()
+            ).toString()
+        val appContext = context.applicationContext
+        val syncEnabled = preferences(appContext).getBoolean(CLOUD_SYNC_ENABLED_KEY, false)
+        ExpenseDatabase.get(context).save(JSONObject(recordJson), appContext, syncToCloud = syncEnabled)
+        if (syncEnabled) SupabaseCloudSync.syncPending(appContext)
+        return "Notificação armazenada ou atualizada com sucesso!"
     }
 
     fun isApprovedPurchase(context: Context, title: String, text: String): Boolean {
@@ -104,11 +104,12 @@ object ExpenseRepository {
     ): DailyReport {
         ensurePython(context)
         val limit = limitCents?.let { BigDecimal.valueOf(it, 2).toPlainString() }
+        val records = ExpenseDatabase.get(context).records(context.applicationContext, startMillis, endMillis)
         val result = Python.getInstance()
             .getModule("relatorios")
             .callAttr(
-                "gerar_relatorio_diario_json",
-                historyFile(context).absolutePath,
+                "gerar_relatorio_registros_json",
+                records,
                 startMillis,
                 endMillis,
                 limit
