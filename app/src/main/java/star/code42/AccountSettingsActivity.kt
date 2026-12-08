@@ -6,7 +6,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.switchmaterial.SwitchMaterial
+import java.util.UUID
 
 class AccountSettingsActivity : AppCompatActivity() {
     private lateinit var newEmailInput: EditText
@@ -30,6 +33,46 @@ class AccountSettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.buttonChangeEmail).setOnClickListener { changeEmail() }
         findViewById<Button>(R.id.buttonChangePin).setOnClickListener { changePin() }
         findViewById<Button>(R.id.buttonLogout).setOnClickListener { logOut() }
+        val cloudSyncSwitch = findViewById<SwitchMaterial>(R.id.cloudSyncSwitch)
+        cloudSyncSwitch.isChecked = ExpenseRepository.preferences(this)
+            .getBoolean(ExpenseRepository.CLOUD_SYNC_ENABLED_KEY, false)
+        cloudSyncSwitch.setOnCheckedChangeListener { button, enabled ->
+            if (enabled && !SupabaseCloudSync.isConfigured()) {
+                button.isChecked = false
+                Toast.makeText(this, R.string.cloud_sync_not_configured, Toast.LENGTH_LONG).show()
+            } else {
+                ExpenseRepository.preferences(this).edit()
+                    .putBoolean(ExpenseRepository.CLOUD_SYNC_ENABLED_KEY, enabled)
+                    .apply()
+                if (enabled) {
+                    SupabaseCloudSync.syncPending(this)
+                    Toast.makeText(this, R.string.cloud_sync_enabled_notice, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        findViewById<Button>(R.id.buttonDemoCloudExpense).apply {
+            visibility = if (BuildConfig.DEBUG) View.VISIBLE else View.GONE
+            setOnClickListener {
+                if (!cloudSyncSwitch.isChecked || !SupabaseCloudSync.isConfigured()) {
+                    Toast.makeText(this@AccountSettingsActivity, R.string.cloud_sync_demo_enable, Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                runCatching {
+                    ExpenseRepository.storeNotification(
+                        this@AccountSettingsActivity,
+                        "com.nu.production",
+                        getString(R.string.cloud_sync_demo_title),
+                        getString(R.string.cloud_sync_demo_text),
+                        System.currentTimeMillis(),
+                        "demo-${UUID.randomUUID()}"
+                    )
+                }.onSuccess {
+                    Toast.makeText(this@AccountSettingsActivity, R.string.cloud_sync_demo_created, Toast.LENGTH_LONG).show()
+                }.onFailure {
+                    Toast.makeText(this@AccountSettingsActivity, R.string.cloud_sync_demo_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
         renderProfile()
     }
 

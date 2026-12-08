@@ -1,3 +1,13 @@
+import java.util.Properties
+
+val localConfig = Properties().apply {
+    val localConfigFile = rootProject.file("local.properties")
+    if (localConfigFile.isFile) localConfigFile.inputStream().use(::load)
+}
+
+fun asBuildConfigString(value: String): String =
+    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.chaquo.python")
@@ -19,6 +29,20 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "SUPABASE_URL",
+            asBuildConfigString(localConfig.getProperty("SUPABASE_URL", ""))
+        )
+        buildConfigField(
+            "String",
+            "SUPABASE_PUBLISHABLE_KEY",
+            asBuildConfigString(localConfig.getProperty("SUPABASE_PUBLISHABLE_KEY", ""))
+        )
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {

@@ -5,12 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CAMINHO_HISTORICO = "notificacoes_nubank.jsonl"
+CAMINHO_BANCO = "starcode42.db"
 CAMINHO_CONTA = "meu_controle_account.xml"
 CAMINHO_PREFERENCIAS = "starcode42_preferences.xml"
 
 
 class TestRegrasDeBackup(unittest.TestCase):
-    def test_backup_legacy_exclui_historico_mas_preserva_outros_dados(self):
+    def test_backup_legacy_exclui_historico_e_banco_local(self):
         raiz = ET.parse(
             ROOT / "app" / "src" / "main" / "res" / "xml" / "backup_rules.xml"
         ).getroot()
@@ -20,6 +21,7 @@ class TestRegrasDeBackup(unittest.TestCase):
             [(item.get("domain"), item.get("path")) for item in exclusoes],
             [
                 ("file", CAMINHO_HISTORICO),
+                ("database", CAMINHO_BANCO),
                 ("sharedpref", CAMINHO_CONTA),
                 ("sharedpref", CAMINHO_PREFERENCIAS)
             ]

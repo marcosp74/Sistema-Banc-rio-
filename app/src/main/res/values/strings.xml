@@ -42,6 +42,16 @@
     <string name="options_daily_history">Histórico do dia exibido</string>
     <string name="options_account">Conta e acesso</string>
     <string name="account_settings_title">Conta e acesso</string>
+    <string name="cloud_sync_title">Sincronizar novos lançamentos com o Supabase</string>
+    <string name="cloud_sync_description">Quando ativado, envia novos lançamentos classificados (data, tipo, situação, valor, estabelecimento e localização). O texto original da notificação e o histórico anterior não são enviados.</string>
+    <string name="cloud_sync_not_configured">Ainda falta configurar a URL e a chave pública do Supabase no projeto.</string>
+    <string name="cloud_sync_enabled_notice">A sincronização vale para novos lançamentos daqui em diante.</string>
+    <string name="cloud_sync_demo_button">Criar lançamento fictício de demonstração</string>
+    <string name="cloud_sync_demo_enable">Ative a sincronização com o Supabase para criar a demonstração.</string>
+    <string name="cloud_sync_demo_created">Lançamento fictício criado no app. Confira se apareceu na tabela expenses do Supabase.</string>
+    <string name="cloud_sync_demo_failed">Não foi possível criar o lançamento fictício.</string>
+    <string name="cloud_sync_demo_title">Compra aprovada</string>
+    <string name="cloud_sync_demo_text">Compra aprovada em LOJA DEMONSTRAÇÃO no valor de R$ 12,34. Limite disponível: R$ 1.200,00</string>
     <string name="welcome_title">Bem-vindo</string>
     <string name="auth_choice_subtitle">Escolha como deseja continuar.</string>
     <string name="login_option">1. Fazer login</string>
@@ -61,7 +71,7 @@
     <string name="postal_code_hint">CEP onde reside</string>
     <string name="pin_hint">PIN numérico de 4 a 8 dígitos</string>
     <string name="confirm_pin_hint">Confirme o PIN</string>
-    <string name="local_account_note">Seus dados ficam neste aparelho. O e-mail não é verificado e não há recuperação automática do PIN.</string>
+    <string name="local_account_note">Este cadastro do app fica neste aparelho. A sincronização com a nuvem é opcional e envia apenas novos lançamentos classificados; o e-mail não é verificado pelo cadastro local.</string>
     <string name="login_button">Entrar</string>
     <string name="create_account_button">Criar conta</string>
     <string name="invalid_email">Informe um e-mail válido.</string>

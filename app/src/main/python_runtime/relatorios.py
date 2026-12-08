@@ -64,9 +64,7 @@ def gerar_relatorio_diario_json(
     if limite_diario is not None:
         limite = _ler_valor_monetario(str(limite_diario))
 
-    total = Decimal("0.00")
-    despesas = []
-
+    registros = []
     if os.path.exists(caminho_arquivo):
         try:
             arquivo = open(caminho_arquivo, "r", encoding="utf-8")
@@ -93,50 +91,69 @@ def gerar_relatorio_diario_json(
                         or type(instante) is not int):
                     _erro_historico()
 
-                if not inicio_epoch_ms <= instante < fim_epoch_ms:
-                    continue
+                registros.append(registro)
 
-                tipo = registro.get("tipo")
-                status = registro.get("status")
-                if not isinstance(tipo, str) or not isinstance(status, str):
-                    _erro_historico()
-                if status not in _STATUS_SAIDA.get(tipo, set()):
-                    continue
+    return gerar_relatorio_registros_json(
+        json.dumps(registros, ensure_ascii=False), inicio_epoch_ms,
+        fim_epoch_ms, limite_diario
+    )
 
-                valor = registro.get("valor")
-                if valor is None:
-                    continue
 
-                valor_decimal = _ler_valor_monetario(valor)
-                if valor_decimal == 0:
-                    continue
-
-                estabelecimento = registro.get("estabelecimento")
-                if estabelecimento is not None and not isinstance(estabelecimento, str):
-                    _erro_historico()
-
-                total += valor_decimal
-                item_saida = {
-                    "data_recebimento": instante,
-                    "tipo": tipo,
-                    "valor": format(valor_decimal, ".2f"),
-                    "estabelecimento": estabelecimento
-                }
-                localizacao = registro.get("localizacao")
-                if localizacao is not None:
-                    if not isinstance(localizacao, dict):
-                        _erro_historico()
-                    try:
-                        latitude = float(localizacao["latitude"])
-                        longitude = float(localizacao["longitude"])
-                    except (KeyError, TypeError, ValueError):
-                        _erro_historico()
-                    if (not -90 <= latitude <= 90 or not -180 <= longitude <= 180
-                            or latitude != latitude or longitude != longitude):
-                        _erro_historico()
-                    item_saida["localizacao"] = {"latitude": latitude, "longitude": longitude}
-                despesas.append(item_saida)
-
+def gerar_relatorio_registros_json(registros_json, inicio_epoch_ms,
+                                   fim_epoch_ms, limite_diario=None):
+    """Aplica as regras do relatório a uma lista de registros enviada pelo SQLite."""
+    if (type(inicio_epoch_ms) is not int or type(fim_epoch_ms) is not int
+            or fim_epoch_ms <= inicio_epoch_ms):
+        raise ValueError("Intervalo de relatório inválido.")
+    try:
+        registros = json.loads(registros_json)
+    except (TypeError, json.JSONDecodeError):
+        _erro_historico()
+    if not isinstance(registros, list):
+        _erro_historico()
+    limite = None if limite_diario is None else _ler_valor_monetario(str(limite_diario))
+    total = Decimal("0.00")
+    despesas = []
+    for registro in registros:
+        if not isinstance(registro, dict):
+            _erro_historico()
+        identificador = registro.get("identificador")
+        instante = registro.get("data_recebimento")
+        if not isinstance(identificador, str) or not identificador or type(instante) is not int:
+            _erro_historico()
+        if not inicio_epoch_ms <= instante < fim_epoch_ms:
+            continue
+        tipo, status = registro.get("tipo"), registro.get("status")
+        if not isinstance(tipo, str) or not isinstance(status, str):
+            _erro_historico()
+        if status not in _STATUS_SAIDA.get(tipo, set()):
+            continue
+        valor = registro.get("valor")
+        if valor is None:
+            continue
+        valor_decimal = _ler_valor_monetario(valor)
+        if valor_decimal == 0:
+            continue
+        estabelecimento = registro.get("estabelecimento")
+        if estabelecimento is not None and not isinstance(estabelecimento, str):
+            _erro_historico()
+        total += valor_decimal
+        item_saida = {"data_recebimento": instante, "tipo": tipo,
+                      "valor": format(valor_decimal, ".2f"),
+                      "estabelecimento": estabelecimento}
+        localizacao = registro.get("localizacao")
+        if localizacao is not None:
+            if not isinstance(localizacao, dict):
+                _erro_historico()
+            try:
+                latitude, longitude = float(localizacao["latitude"]), float(localizacao["longitude"])
+            except (KeyError, TypeError, ValueError):
+                _erro_historico()
+            if (not -90 <= latitude <= 90 or not -180 <= longitude <= 180
+                    or latitude != latitude or longitude != longitude):
+                _erro_historico()
+            item_saida["localizacao"] = {"latitude": latitude, "longitude": longitude}
+        despesas.append(item_saida)
     resultado = {
         "total": format(total, ".2f"),
         "quantidade": len(despesas),
